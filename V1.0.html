@@ -16,7 +16,7 @@ header div{opacity:.6;margin-top:4px;letter-spacing:2px}
 .ring{position:fixed;left:50%;top:48%;width:88vmin;height:88vmin;margin:-44vmin;border:1px dashed #4fd8ff40;border-radius:50%;pointer-events:none;animation:s 40s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}</style>
 <div id="v"></div><div class="ring"></div>
-<header><b>SCOOBY</b><div>MARK 2 · AISC BUILDER · PRACTICE ONLY</div></header>
+<header><b>SCOOBY</b><div>MARK 3 · PERSONAL ASSISTANT</div></header>
 <style>#info{position:fixed;left:14px;right:14px;bottom:76px;text-align:center;pointer-events:none;line-height:1.5}
 nav button{padding:10px 8px!important;font-size:11px!important}
 #cam{position:fixed;right:10px;top:70px;width:96px;border:1px solid var(--c);border-radius:12px;transform:scaleX(-1);display:none}
@@ -24,7 +24,15 @@ nav{position:fixed;left:0;right:0;bottom:22px;display:flex;gap:4px;justify-conte
 #info{bottom:128px!important}
 #f{position:fixed;left:12px;right:12px;bottom:74px;display:flex;gap:6px}
 #q{flex:1;min-width:0;background:#06202e;color:var(--c);border:1px solid var(--c);border-radius:20px;padding:10px 14px;font:16px ui-monospace,monospace;outline:none}</style>
-<video id="cam" playsinline muted></video><form id="f"><input id="q" placeholder="W16x40 12ft with shear tab" autocapitalize="off" autocorrect="off"><button>BUILD</button></form>
+<video id="cam" playsinline muted></video><style>#top{position:fixed;left:10px;top:64px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+#top button,#go{padding:9px 11px;font-size:11px}
+#go{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:190px;background:var(--c);color:var(--bg);border-radius:20px;text-decoration:none;font-weight:bold}
+#kb{display:none;position:fixed;left:16px;right:16px;top:20%;z-index:5;background:#06202e;border:1px solid var(--c);border-radius:16px;padding:14px;flex-direction:column;gap:8px}
+#kb input{background:var(--bg);color:var(--c);border:1px solid var(--c);border-radius:10px;padding:10px;font-size:16px}</style>
+<div id="top"><button type="button" id="mic">🎤 TALK</button><button type="button" id="set">⚙︎ BRAIN</button></div>
+<a id="go" target="_blank" rel="noopener"></a>
+<div id="kb"><label for="key">Gemini API key (saved only in this browser)</label><input id="key" type="password" autocomplete="off"><label for="mod">Model</label><input id="mod" autocapitalize="off"><button type="button" id="sv">SAVE</button></div>
+<form id="f"><input id="q" placeholder="Ask Scooby anything" autocapitalize="off" autocorrect="off"><button>SEND</button></form>
 <div id="info">Drag to rotate · Pinch to zoom · Tap a part</div>
 <nav><button id="ex">EXPLODE</button><button id="sp" class="on">SPIN</button><button id="rs">RESET</button><button id="ls">SHAPES</button><button id="air">AIR</button></nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -98,7 +106,40 @@ add(g,'BOLT: 3/4 in dia, illustrative position',isCol?-y:x+s,isCol?x+s:y,z,[isCo
 extra=' + shear tab (illustrative)'}}
 grid.position.y=isCol?-2.7:-2.3;d=9.5;te=0;ex.classList.remove('on');
 info.textContent=n+', '+Math.floor(L/12)+"'-"+(+(L%12).toFixed(2))+'"'+(def?' (default length)':'')+' · '+(+m[2]*L/12).toFixed(0)+' lb'+extra+'. Verify d, bf, tf, tw in your AISC Manual.';}
-f.onsubmit=v=>{v.preventDefault();q.blur();build(q.value)};
+
+const ld=(k,x)=>{try{return localStorage.getItem(k)||x}catch(e){return x}},st=(k,x)=>{try{localStorage.setItem(k,x)}catch(e){}};
+let hist=[],mem=[];try{mem=JSON.parse(ld('sc_mem','[]'))}catch(e){}
+function say(t){info.textContent=t;const y=window.speechSynthesis;if(!y)return;y.cancel();
+const u=new SpeechSynthesisUtterance(t),vs=y.getVoices(),n=/samantha|veena|isha|karen|moira|tessa|zira|female/i;
+u.voice=vs.find(v=>/en[-_]IN/.test(v.lang)&&n.test(v.name))||vs.find(v=>/^en/.test(v.lang)&&n.test(v.name))||null;u.pitch=1.05;y.speak(u)}
+function unlock(){const y=window.speechSynthesis;if(y)y.speak(new SpeechSynthesisUtterance(' '))}
+async function ask(text){text=text.trim();if(!text)return;go.style.display='none';
+if(/^\s*(column\s+)?w\s*\d+\s*(x|by)\s*\d+/i.test(text)){build(text);return}
+const key=ld('sc_key','');if(!key){kb.style.display='flex';info.textContent='Add your Gemini key first.';return}
+info.textContent='Thinking...';
+const sys='You are Scooby, a friendly female personal assistant on the user iPhone, also an AISC steel detailing helper. Reply in the user language, short, speakable, no markdown. Current time: '+new Date()+'. Saved memories: '+JSON.stringify(mem)+'. Return only JSON: {"say":string,"label":string,"url":string,"build":string,"remember":string}. url+label only when a phone action helps: tel:NUMBER, sms:NUMBER&body=TEXT, https://wa.me/NUMBER?text=TEXT, mailto:, https://maps.apple.com/?q=PLACE, https://www.youtube.com/results?search_query=Q, https://music.apple.com/search?term=Q, https://www.google.com/search?q=Q, shortcuts://run-shortcut?name=NAME. The user must tap a button to run it, so never say it is done. Never invent a phone number; ask for it. You cannot read messages, pay, or see other apps. build only for a 3D W shape, like "W16x40 12ft with shear tab". remember only when asked to remember something.';
+hist.push({role:'user',parts:[{text}]});hist=hist.slice(-11);if(hist[0].role!='user')hist.shift();
+try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(ld('sc_mod','gemini-flash-latest'))+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist,generationConfig:{responseMimeType:'application/json'}})});
+const j=await r.json();if(!r.ok)throw Error(j.error&&j.error.message||r.status);
+const raw=j.candidates[0].content.parts.map(p=>p.text||'').join(''),a=JSON.parse(raw);
+hist.push({role:'model',parts:[{text:raw}]});
+if(a.build)build(a.build);
+if(a.remember){mem.push(a.remember);st('sc_mem',JSON.stringify(mem))}
+if(a.url&&/^(https:|tel:|sms:|mailto:|shortcuts:)/i.test(a.url)){go.href=a.url;go.textContent=(a.label||'OPEN')+' → '+decodeURI(a.url).slice(0,70);go.style.display='block'}
+say(a.say||'Okay');
+}catch(e){hist.pop();info.textContent='Brain error: '+e.message}}
+go.onclick=()=>{setTimeout(()=>go.style.display='none',300)};
+f.onsubmit=v=>{v.preventDefault();unlock();const t=q.value;q.value='';q.blur();ask(t)};
+set.onclick=()=>{if(kb.style.display=='flex'){kb.style.display='none';return}key.value=ld('sc_key','');mod.value=ld('sc_mod','gemini-flash-latest');kb.style.display='flex'};
+sv.onclick=()=>{st('sc_key',key.value.trim());st('sc_mod',mod.value.trim()||'gemini-flash-latest');kb.style.display='none';info.textContent='Brain saved. Tap TALK.'};
+let rec=null;
+mic.onclick=()=>{unlock();if(rec){rec.stop();return}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){info.textContent='Mic not supported here. Use the mic on your keyboard.';return}
+rec=new SR();rec.lang='en-IN';mic.classList.add('on');info.textContent='Listening...';
+rec.onresult=v=>ask(v.results[0][0].transcript);
+rec.onerror=v=>{info.textContent='Mic problem ('+v.error+'). Use the mic on your keyboard.'};
+rec.onend=()=>{rec=null;mic.classList.remove('on')};rec.start()};
+
 ls.onclick=()=>{info.textContent=Object.keys(DB).map(k=>k.replace('X','x')).join('  ')};
 build('W16x40 12ft with shear tab');
 
