@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: scooby
+    runtime: python
+    plan: free            # free plan: sleeps when idle, disk is wiped on restart
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn scooby.app:app_factory --factory --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: SCOOBY_TOKEN
+        generateValue: true     # Render creates a random secret; read it in the dashboard
+      - key: GEMINI_API_KEY
+        sync: false             # you paste this in the dashboard; never commit keys
