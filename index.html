@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SCOOBY">
+<meta name="theme-color" content="#070b14">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<title>SCOOBY</title></head>
+<body>
+<div id="toast"></div>
+<section id="login" hidden>
+  <h2>SCOOBY</h2>
+  <p class="mut">Enter your access token (the SCOOBY_TOKEN you set on the server).</p>
+  <input id="tok" type="password" autocomplete="off" autocapitalize="off" placeholder="Access token">
+  <p><button class="pri" id="tokgo" style="height:44px;width:100%">Connect</button></p>
+  <p class="mut" id="loginerr"></p>
+</section>
+<div id="app" hidden>
+  <header><h1>SCOOBY</h1><span class="mut" id="wsl">offline</span><span class="dot" id="dot"></span></header>
+  <nav><button data-v="chat" class="on">Chat</button><button data-v="tasks">Tasks</button><button data-v="ai">AI &amp; Budget</button></nav>
+  <main>
+    <div class="view on" id="v-chat"><div id="msgs"></div></div>
+    <div class="view" id="v-tasks"><div id="tasklist"></div></div>
+    <div class="view" id="v-ai">
+      <div id="provs"></div>
+      <div class="card">
+        <b>Paid providers</b>
+        <p class="mut">Blocked by default. Approving lets SCOOBY use paid AI keys, up to your daily limit, only when free ones are unavailable.</p>
+        <label class="row"><span>Approve paid use</span><input type="checkbox" id="appr" style="width:auto"></label>
+        <label class="row"><span>Daily limit (USD)</span><input type="number" id="lim" min="0" step="0.5" style="width:110px"></label>
+        <p class="mut" id="spent"></p>
+        <button class="pri" id="savebud" style="height:44px;width:100%">Save budget</button>
+      </div>
+      <div class="card"><div class="row"><span>Speak replies aloud</span><input type="checkbox" id="speak" style="width:auto"></div>
+        <div class="row"><span>Notifications</span><button class="pri" id="notif" style="height:36px">Enable</button></div>
+        <button id="logout" style="margin-top:8px;height:40px;width:100%;background:none;color:var(--bad);border:1px solid var(--line);border-radius:12px">Sign out</button></div>
+    </div>
+  </main>
+  <form id="f"><button type="button" class="mic" id="mic" aria-label="Voice">🎤</button>
+    <input id="q" placeholder="Ask SCOOBY…" autocomplete="off" enterkeyhint="send" maxlength="4000">
+    <button type="submit">Send</button></form>
+</div>
+<script src="app.js"></script>
+</body></html>
