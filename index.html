@@ -1,49 +1,251 @@
-<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SCOOBY">
 <meta name="theme-color" content="#070b14">
+
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
-<title>SCOOBY</title></head>
+
+<title>SCOOBY ASTRA</title>
+
+<style>
+/* SCOOBY ASTRA CORE */
+.ast-wrap {
+  text-align: center;
+  padding: 22px 10px 28px;
+  margin-bottom: 15px;
+  border: 1px solid rgba(34,211,238,.18);
+  border-radius: 18px;
+  background: radial-gradient(circle, #10283b 0%, #080f1c 65%);
+}
+.ast-title {
+  color: #22d3ee;
+  letter-spacing: 5px;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+.ast-core {
+  width: 145px;
+  height: 145px;
+  border-radius: 50%;
+  margin: 0 auto 18px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #22d3ee;
+  box-shadow: 0 0 18px #0891b2, inset 0 0 25px #0891b2;
+  animation: corePulse 3s ease-in-out infinite;
+}
+.ast-core:before, .ast-core:after {
+  content: "";
+  position: absolute;
+  border: 1px solid #22d3ee;
+  border-radius: 50%;
+}
+.ast-core:before {
+  width: 118%;
+  height: 118%;
+  border-left-color: transparent;
+  border-right-color: transparent;
+  animation: spin 5s linear infinite;
+}
+.ast-core:after {
+  width: 135%;
+  height: 135%;
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  animation: spin 8s linear infinite reverse;
+}
+.ast-eye {
+  font-size: 42px;
+  color: #67e8f9;
+  text-shadow: 0 0 20px #22d3ee;
+}
+.ast-status {
+  color: #67e8f9;
+  font-size: 12px;
+  letter-spacing: 3px;
+}
+.ast-sub {
+  color: #7b8aa8;
+  font-size: 11px;
+  margin-top: 8px;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes corePulse {
+  0%,100% { transform: scale(1); box-shadow: 0 0 18px #0891b2, inset 0 0 25px #0891b2; }
+  50% { transform: scale(1.04); box-shadow: 0 0 32px #22d3ee, inset 0 0 35px #0891b2; }
+}
+</style>
+</head>
+
 <body>
+
 <div id="toast"></div>
+
+<!-- LOGIN -->
 <section id="login" hidden>
-  <h2>SCOOBY</h2>
-  <p class="mut">Enter your access token (the SCOOBY_TOKEN you set on the server).</p>
-  <input id="tok" type="password" autocomplete="off" autocapitalize="off" placeholder="Access token">
-  <p><button class="pri" id="tokgo" style="height:44px;width:100%">Connect</button></p>
+  <h2>SCOOBY ASTRA</h2>
+  <p class="mut">Your personal AI assistant.</p>
+  <input id="tok" type="password" autocomplete="off"
+         autocapitalize="off" placeholder="Enter access token">
+  <p>
+    <button class="pri" id="tokgo" style="height:44px;width:100%">
+      CONNECT
+    </button>
+  </p>
   <p class="mut" id="loginerr"></p>
 </section>
+
+<!-- MAIN APP -->
 <div id="app" hidden>
-  <header><h1>SCOOBY</h1><span class="mut" id="wsl">offline</span><span class="dot" id="dot"></span></header>
-  <nav><button data-v="chat" class="on">Chat</button><button data-v="tasks">Tasks</button><button data-v="ai">AI &amp; Budget</button></nav>
-  <main>
-    <div class="view on" id="v-chat"><div id="msgs"></div></div>
-    <div class="view" id="v-tasks"><div id="tasklist"></div></div>
-    <div class="view" id="v-ai">
-      <div id="provs"></div>
-      <div class="card">
-        <b>Paid providers</b>
-        <p class="mut">Blocked by default. Approving lets SCOOBY use paid AI keys, up to your daily limit, only when free ones are unavailable.</p>
-        <label class="row"><span>Approve paid use</span><input type="checkbox" id="appr" style="width:auto"></label>
-        <label class="row"><span>Daily limit (USD)</span><input type="number" id="lim" min="0" step="0.5" style="width:110px"></label>
-        <p class="mut" id="spent"></p>
-        <button class="pri" id="savebud" style="height:44px;width:100%">Save budget</button>
-      </div>
-      <div class="card"><div class="row"><span>Speak replies aloud</span><input type="checkbox" id="speak" style="width:auto"></div>
-        <div class="row"><span>Notifications</span><button class="pri" id="notif" style="height:36px">Enable</button></div>
-        <button id="logout" style="margin-top:8px;height:40px;width:100%;background:none;color:var(--bad);border:1px solid var(--line);border-radius:12px">Sign out</button></div>
+
+<header>
+  <h1>SCOOBY</h1>
+  <span class="mut" id="wsl">offline</span>
+  <span class="dot" id="dot"></span>
+</header>
+
+<nav>
+  <button data-v="chat" class="on">Home</button>
+  <button data-v="tasks">Tasks</button>
+  <button data-v="ai">System</button>
+</nav>
+
+<main>
+
+<!-- HOME / CHAT -->
+<div class="view on" id="v-chat">
+
+  <section class="ast-wrap">
+
+    <div class="ast-title">SCOOBY ASTRA</div>
+
+    <div class="ast-core">
+      <div class="ast-eye">✧</div>
     </div>
-  </main>
-  <form id="f"><button type="button" class="mic" id="mic" aria-label="Voice">🎤</button>
-    <input id="q" placeholder="Ask SCOOBY…" autocomplete="off" enterkeyhint="send" maxlength="4000">
-    <button type="submit">Send</button></form>
+
+    <div class="ast-status">SYSTEM ONLINE</div>
+    <div class="ast-sub">YOUR PERSONAL AI ASSISTANT</div>
+
+  </section>
+
+  <div class="card">
+    <div class="row">
+      <b>ASSISTANT STATUS</b>
+      <span class="tag ok">READY</span>
+    </div>
+    <div class="mut">
+      Awaiting your instructions. Talk or type to Scooby.
+    </div>
+  </div>
+
+  <div id="msgs"></div>
+
 </div>
+
+<!-- TASKS -->
+<div class="view" id="v-tasks">
+  <h3>MY TASKS</h3>
+  <p class="mut">Your assistant's task activity.</p>
+  <div id="tasklist"></div>
+</div>
+
+<!-- SYSTEM -->
+<div class="view" id="v-ai">
+
+  <h3>AI SYSTEM</h3>
+  <div id="provs"></div>
+
+  <div class="card">
+    <b>PAID AI PROVIDERS</b>
+    <p class="mut">
+      Paid providers are blocked by default.
+      Approval is required before paid usage.
+    </p>
+
+    <label class="row">
+      <span>Approve paid use</span>
+      <input type="checkbox" id="appr" style="width:auto">
+    </label>
+
+    <label class="row">
+      <span>Daily limit (USD)</span>
+      <input type="number" id="lim" min="0" step="0.5"
+             style="width:110px">
+    </label>
+
+    <p class="mut" id="spent"></p>
+
+    <button class="pri" id="savebud"
+            style="height:44px;width:100%">
+      SAVE BUDGET
+    </button>
+  </div>
+
+  <div class="card">
+    <b>VOICE SETTINGS</b>
+
+    <div class="row">
+      <span>Speak replies aloud</span>
+      <input type="checkbox" id="speak" style="width:auto">
+    </div>
+
+    <div class="row">
+      <span>Notifications</span>
+      <button class="pri" id="notif" style="height:36px">
+        Enable
+      </button>
+    </div>
+
+    <button id="logout"
+      style="margin-top:12px;height:40px;width:100%;
+      background:none;color:var(--bad);
+      border:1px solid var(--line);border-radius:12px">
+      SIGN OUT
+    </button>
+  </div>
+
+  <div class="card">
+    <b>SCOOBY ASTRA</b>
+    <p class="mut">Personal AI assistant interface.</p>
+    <p class="mut">More capabilities will be added in upcoming updates.</p>
+  </div>
+
+</div>
+
+</main>
+
+<!-- MESSAGE INPUT -->
+<form id="f">
+
+  <button type="button" class="mic" id="mic"
+          aria-label="Voice input">🎤</button>
+
+  <input id="q"
+         placeholder="Talk to Scooby..."
+         autocomplete="off"
+         enterkeyhint="send"
+         maxlength="4000">
+
+  <button type="submit">Send</button>
+
+</form>
+
+</div>
+
 <script src="app.js"></script>
-</body></html>
+
+</body>
+</html>
